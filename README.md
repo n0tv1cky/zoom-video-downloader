@@ -32,34 +32,13 @@ recordings/
 ## How the download works
 
 ```mermaid
-flowchart TD
-    sheet[("Google Sheet<br/>recording links")]
-    state[("State file<br/>what's already done")]
-    zoom["Zoom share page"]
-    disk[("Local folder<br/>DSM-101/…mp4")]
-    drive[("Google Drive<br/>per-course folders")]
-
-    subgraph script["download-recordings.mjs"]
-        read["1 · Read rows<br/>Sheets API, your Google login"]
-        plan["2 · Work out each class<br/>course code, session no., faculty, file name"]
-        pending{"Already<br/>done?"}
-        chrome["3 · Headless Chrome<br/>dedicated profile, signed in to Zoom"]
-        fetch["4 · Download in Node<br/>reuses the page's cookies → .partial → .mp4"]
-        split["Split at the silence<br/>only if one file holds two classes · ffmpeg"]
-        upload["5 · Upload<br/>Drive API, optional"]
-    end
-
-    sheet --> read --> plan --> pending
-    state -.-> pending
-    pending -- yes --> skip(["skip"])
-    pending -- no --> chrome
-    chrome -- "open link, press Play" --> zoom
-    zoom -- "signed video URL<br/>one per recording file" --> chrome
-    chrome --> fetch --> disk
-    fetch -.-> split -.-> disk
-    disk --> upload --> drive
-    fetch --> state
-    upload --> state
+flowchart LR
+    sheet[("Google Sheet")] -- "1 · Sheets API" --> plan["2 · Plan classes<br/>skip if done"]
+    state[("State file")] <-.-> plan
+    plan -- pending --> chrome["3 · Headless Chrome<br/>opens Zoom link,<br/>presses Play"]
+    chrome -- "signed<br/>video URL" --> fetch["4 · Download<br/>in Node"]
+    fetch --> disk[("Local<br/>folder")]
+    disk -- "5 · optional" --> drive[("Google<br/>Drive")]
 ```
 
 1. **Read the sheet.** Rows are read with the Google Sheets API. No browser is
