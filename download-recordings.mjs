@@ -15,6 +15,7 @@
 // visible window, no lid-open-Mac requirement); pass --headed for the
 // one-time interactive login, or to re-login if the saved session expires.
 
+import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer";
 import { google } from "googleapis";
 import { authenticate } from "@google-cloud/local-auth";
@@ -55,7 +56,7 @@ const DRY_RUN = args.includes("--dry-run");
 const limitIdx = args.indexOf("--limit");
 const LIMIT = limitIdx !== -1 ? parseInt(args[limitIdx + 1], 10) : Infinity;
 const configIdx = args.indexOf("--config");
-const CONFIG_PATH = configIdx !== -1 ? args[configIdx + 1] : new URL("./config.json", import.meta.url).pathname;
+const CONFIG_PATH = configIdx !== -1 ? args[configIdx + 1] : fileURLToPath(new URL("./config.json", import.meta.url));
 // Headless by default (needs no visible window/lid-open Mac -- verified this
 // still works for both the login-state check and the play-and-capture-src
 // flow that grabClipUrls relies on). --headed forces a visible window, only

@@ -20,6 +20,7 @@
 // timestamp to fall back to -- open the raw file locally (QuickTime or
 // similar), find the real cut(s) by eye/ear, and pass them explicitly.
 
+import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -37,7 +38,7 @@ function resolveConfigPath(configDir, p) {
 }
 
 function loadConfig() {
-  const configPath = new URL("./config.json", import.meta.url).pathname;
+  const configPath = fileURLToPath(new URL("./config.json", import.meta.url));
   const configDir = path.dirname(configPath);
   const raw = mergeLocalConfig(configDir, JSON.parse(fs.readFileSync(configPath, "utf8")));
   raw.stateFile = expandHome(raw.stateFile);
