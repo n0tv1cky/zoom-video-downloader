@@ -85,9 +85,41 @@
   },
 
   "heldWithoutRecording": {
-    "note": "Session numbers are derived, never typed: session N is the Nth class of that course actually held, in date/time order. Classes that met but have no recording in the sheet (e.g. on campus, 14-26 Dec, if those aren't recorded) go here as { course, date, start } to keep their place in the count. labelCheckSince: from this date, a sheet label that disagrees with the derived number is flagged once.",
+    "note": "Session numbers are derived, never typed: session N is the Nth class of that course actually held, in date/time order. Classes that met but have no recording in the sheet go here as { course, date, start } to keep their place in the count. The 31 on-campus classes (14-26 Dec) aren't recorded; listed from the 2026-12-03 timetable, so update them if it changes or one is cancelled. labelCheckSince: from this date, a sheet label that disagrees with the derived number is flagged once.",
     "labelCheckSince": "2026-12-01",
-    "classes": []
+    "classes": [
+      { "course": "DSM 206", "date": "2026-12-14", "start": "10:45am" },
+      { "course": "DSM 207", "date": "2026-12-14", "start": "12:00pm" },
+      { "course": "DSM 205", "date": "2026-12-14", "start": "2:45pm" },
+      { "course": "DSM 207", "date": "2026-12-14", "start": "4:00pm" },
+      { "course": "DSM 206", "date": "2026-12-15", "start": "10:45am" },
+      { "course": "DSM 207", "date": "2026-12-15", "start": "12:00pm" },
+      { "course": "DSM 205", "date": "2026-12-15", "start": "2:45pm" },
+      { "course": "DSM 207", "date": "2026-12-15", "start": "4:00pm" },
+      { "course": "DSM 206", "date": "2026-12-17", "start": "10:45am" },
+      { "course": "DSM 205", "date": "2026-12-17", "start": "12:00pm" },
+      { "course": "DSM 204", "date": "2026-12-17", "start": "2:45pm" },
+      { "course": "DSM 204", "date": "2026-12-17", "start": "4:00pm" },
+      { "course": "DSM 204", "date": "2026-12-18", "start": "10:45am" },
+      { "course": "DSM 204", "date": "2026-12-18", "start": "12:00pm" },
+      { "course": "DSM 206", "date": "2026-12-21", "start": "10:45am" },
+      { "course": "DSM 207", "date": "2026-12-21", "start": "12:00pm" },
+      { "course": "DSM 201", "date": "2026-12-21", "start": "2:45pm" },
+      { "course": "DSM 201", "date": "2026-12-21", "start": "4:00pm" },
+      { "course": "DSM 204", "date": "2026-12-22", "start": "10:45am" },
+      { "course": "DSM 204", "date": "2026-12-22", "start": "12:00pm" },
+      { "course": "DSM 201", "date": "2026-12-22", "start": "2:45pm" },
+      { "course": "DSM 201", "date": "2026-12-22", "start": "4:00pm" },
+      { "course": "DSM 206", "date": "2026-12-23", "start": "10:45am" },
+      { "course": "DSM 202", "date": "2026-12-23", "start": "2:45pm" },
+      { "course": "DSM 202", "date": "2026-12-23", "start": "4:00pm" },
+      { "course": "DSM 202", "date": "2026-12-24", "start": "2:45pm" },
+      { "course": "DSM 202", "date": "2026-12-24", "start": "4:00pm" },
+      { "course": "DSM 204", "date": "2026-12-25", "start": "10:45am" },
+      { "course": "DSM 204", "date": "2026-12-25", "start": "12:00pm" },
+      { "course": "DSM 202", "date": "2026-12-26", "start": "10:45am" },
+      { "course": "DSM 202", "date": "2026-12-26", "start": "12:00pm" }
+    ]
   },
 
   "sessionLedger": {

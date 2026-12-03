@@ -1197,6 +1197,7 @@ async function main() {
       runsFile: expandHome(ledger.attendanceRunsFile),
       warnedFile: expandHome(ledger.crossCheckWarnedFile ?? "~/.zoom-recordings-sync/attendance-crosscheck-warned.json"),
       since: ledger.crossCheckSince,
+      heldWithoutRecording: config.heldWithoutRecording?.classes,
       formatDate,
       dryRun: DRY_RUN,
     });
