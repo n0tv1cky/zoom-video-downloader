@@ -52,6 +52,13 @@ console.error = (...args) => {
 };
 
 const args = process.argv.slice(2);
+// A mistyped or unknown flag ("--help") used to start a real sync.
+const KNOWN_FLAGS = ["--dry-run", "--limit", "--config", "--headed"];
+const unknownFlag = args.find((a) => a.startsWith("-") && !KNOWN_FLAGS.includes(a));
+if (unknownFlag) {
+  console.error(`Unknown option ${unknownFlag}. Usage: node download-recordings.mjs [--dry-run] [--limit N] [--config path] [--headed]`);
+  process.exit(2);
+}
 const DRY_RUN = args.includes("--dry-run");
 const limitIdx = args.indexOf("--limit");
 const LIMIT = limitIdx !== -1 ? parseInt(args[limitIdx + 1], 10) : Infinity;
@@ -949,7 +956,10 @@ async function main() {
   if (config.driveUpload.enabled && !driveAuth) {
     throw new Error(`No Drive login at ${config.driveUpload.tokenFile} -- run: node auth-personal-drive.mjs`);
   }
-  const rows = parseRows(rawRows, config.columns);
+  // The school keeps every term in one sheet: only this term's rows are
+  // ours. Without the cutoff, a new term's empty state file would make every
+  // old recording look missing.
+  const rows = parseRows(rawRows, config.columns).filter((row) => !config.termStart || formatDate(row.date) >= config.termStart);
   const sessions = deriveSessionNumbers(
     applyClassOverrides(rows.flatMap((row) => expandRowIntoSessions(row, config.subjectCodeMap)), config.sessionOverrides),
     config.heldWithoutRecording?.classes
@@ -1179,7 +1189,7 @@ async function main() {
   // against attendance's independent count -- see lib/sessionLedger.mjs.
   const ledger = config.sessionLedger ?? {};
   if (!DRY_RUN && ledger.file) {
-    writeSessionLedger(expandHome(ledger.file), plan, state, { term: config.term, formatDate, startTime: sessionStartTime });
+    writeSessionLedger(expandHome(ledger.file), plan, state, { term: config.term, termStart: config.termStart, formatDate, startTime: sessionStartTime });
   }
   if (ledger.attendanceRunsFile) {
     crossCheckAttendance({

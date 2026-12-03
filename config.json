@@ -1,5 +1,7 @@
 {
-  "term": "MSDSM Batch 6 - Term 1",
+  "term": "MSDSM Batch 6 - Term 2",
+  "termStart": "2026-12-01",
+  "termStartNote": "The recordings sheet holds every term; rows dated before this are ignored, and earlier terms' entries in sessionLedger.file are kept as they are.",
 
   "schedule": {
     "intervalHours": 4,
@@ -36,9 +38,9 @@
     "link": "Recording Link"
   },
 
-  "outputDir": "../../docs/recordings/videos/MSDSM_Batch6_Term1",
+  "outputDir": "../../docs/recordings/videos/MSDSM_Batch6_Term2",
   "organizeByCourse": true,
-  "stateFile": "~/.zoom-recordings-sync/msdsm-batch6-term1-state.json",
+  "stateFile": "~/.zoom-recordings-sync/msdsm-batch6-term2-state.json",
 
   "chrome": {
     "useSystemProfile": false,
@@ -72,55 +74,37 @@
   "fileNameTemplate": "{courseCode}_{date}_{faculty}.mp4",
 
   "subjectCodeMap": {
-    "ME": "DSM 107",
-    "MC": "DSM 104",
-    "BR": "DSM 106",
-    "SM": "DSM 108",
-    "MP": "DSM 109",
-    "PS": "DSM 101",
-    "PFDS": "DSM 102",
-    "DS": "DSM 103"
+    "MM": "DSM 201",
+    "OB": "DSM 202",
+    "OM": "DSM 203",
+    "UFSFF": "DSM 204"
   },
 
   "sessionOverrides": {
-    "note": "Hand-confirmed corrections to recordings-sheet rows other than the session number (which is derived, see heldWithoutRecording), keyed \"<date> <row start time> <DSM code>\". Fields: faculty, and clip (1-based recording file on a shared link, for a row that lists its classes in a different order than Zoom recorded them). The 09-02/09-04 rows had instructors crossed between courses; these were hand-corrected on Drive and are recorded here so the sync keeps them. 2026-11-17 'DSM 101/DSM 103': Recording 1 is Dr. Surya Prakash's DSM 103 class (6:51pm), Recording 2 is Prof. Ruchi Sharma's DSM 101 (8:17pm), confirmed from Zoom's transcripts, attendance and by hand. 2026-11-02 'DSM 102 (20)/BR 10': the share link holds 3 files -- Recording 1 (50 min) is DSM 102, Recording 2 is a 9-second stray, Recording 3 (64 min) is BR 10; confirmed from the share page when the link was extended (2026-11-20). 2026-11-19 'DSM 101/DSM 103': one continuous recording, Somnath Dey's DSM 103 first (binary search) then Ruchi Sharma's DSM 101 (regression); the sheet lists the codes in the opposite order. Confirmed from the audio and by hand (2026-11-20).",
-    "2026-09-02 7:00pm DSM 101": { "faculty": "Suman Majumdar" },
-    "2026-09-02 7:00pm DSM 107": { "faculty": "Karthikeya Naraparaju" },
-    "2026-09-04 7:00pm DSM 106": { "faculty": "Jagannathan Srinath" },
-    "2026-10-31 2:45 pm DSM 101": { "faculty": "Ruchi Sharma" },
-    "2026-11-17 7:00pm DSM 101": { "faculty": "Ruchi Sharma", "clip": 2 },
-    "2026-11-17 7:00pm DSM 103": { "faculty": "Surya Prakash", "clip": 1 },
-    "2026-11-02 7:00pm DSM 102": { "clip": 1 },
-    "2026-11-02 7:00pm DSM 106": { "clip": 3 },
-    "2026-11-19 7:00pm DSM 101": { "faculty": "Ruchi Sharma", "clip": 2 },
-    "2026-11-19 7:00pm DSM 103": { "faculty": "Somnath Dey", "clip": 1 }
+    "note": "Hand-confirmed corrections to recordings-sheet rows other than the session number (which is derived, see heldWithoutRecording), keyed \"<date> <row start time> <DSM code>\". Fields: faculty, and clip (1-based recording file on a shared link, for a row that lists its classes in a different order than Zoom recorded them). Term 1's are in git history."
   },
 
   "heldWithoutRecording": {
-    "note": "Session numbers are derived, never typed: a class is identified by course + date + start time, and session N is the Nth class of that course actually held, in date/time order -- the rule shared with projects/attendance and projects/msdsm-notes (2026-10-14). Held isn't the same as recorded, so classes that met but have no recording in the recordings sheet go here to keep their place in the count. DSM 102 2026-09-08: on the timetable as DSM 102 (8), no recording listed, and both the sheet and the timetable number the 09-11 class as 9. DSM 102 2026-10-17 12:00pm: on the timetable as DSM 102 (15), attendance captured it live, no recording listed (confirmed by hand 2026-11-18). labelCheckSince: from this date, a sheet label that disagrees with the derived number is flagged once (earlier mislabels are already known).",
-    "labelCheckSince": "2026-10-14",
-    "classes": [
-      { "course": "DSM 102", "date": "2026-09-08", "start": "7:00pm" },
-      { "course": "DSM 102", "date": "2026-10-17", "start": "12:00pm" }
-    ]
+    "note": "Session numbers are derived, never typed: session N is the Nth class of that course actually held, in date/time order. Classes that met but have no recording in the sheet (e.g. on campus, 14-26 Dec, if those aren't recorded) go here as { course, date, start } to keep their place in the count. labelCheckSince: from this date, a sheet label that disagrees with the derived number is flagged once.",
+    "labelCheckSince": "2026-12-01",
+    "classes": []
   },
 
   "sessionLedger": {
     "note": "After every run the corrected session numbering (course + date + start time -> session number and file name) is written to `file` for the sibling msdsm-notes/attendance tools to look up, and checked against attendance's own run log; each disagreement is flagged once in the report email. Holds Drive file IDs, so it stays outside every repo. crossCheckSince skips the weeks before attendance was automated.",
     "file": "~/.zoom-recordings-sync/sessions.json",
     "attendanceRunsFile": "~/.attendance-sync/runs.jsonl",
-    "crossCheckSince": "2026-09-01"
+    "crossCheckSince": "2026-12-01"
   },
 
   "courseFaculty": {
     "note": "Transcribed from the schedule sheet's own instructor legend (last tab) -- used only to flag (never auto-correct) a Faculty-column value in the recordings sheet that doesn't match any listed instructor for that course. Re-transcribe if the legend changes (e.g. next term).",
-    "DSM 101": ["Prof. Suman Majumdar", "Prof. Arshad", "Prof. Ruchi Sharma", "Prof. Pritee Sharma"],
-    "DSM 102": ["Prof. Abhirup Datta", "Prof. Saurabh Das"],
-    "DSM 103": ["Dr. Somnath Dey", "Dr. Surya Prakash"],
-    "DSM 104": ["Prof. Varun Rijhwani"],
-    "DSM 106": ["Prof. Jagannathan Srinath"],
-    "DSM 107": ["Prof. Deepak Sethia", "Prof. Karthikeya Naraparaju"],
-    "DSM 108": ["Prof. Ray Sanjog"],
-    "DSM 109": ["Prof. Amit Kumar Vatsa"]
+    "DSM 201": ["Prof. Purvendu Sharma", "Prof. Deepa Halder"],
+    "DSM 202": ["Prof. Nishit Kumar Sinha", "Prof. Nobin Thomas"],
+    "DSM 203": ["Prof. Harshal Lowelekar"],
+    "DSM 204": ["Prof. Pradip Banerjee", "Prof. L V Ramana"],
+    "DSM 205": ["Dr. Parimal Kar", "Dr. Santanu Manna"],
+    "DSM 206": ["Dr. Ayan Mondal", "Dr. Nagendra Kumar"],
+    "DSM 207": ["Dr. Bodhisatwa Mazumdar", "Dr. Ranveer Singh"]
   }
 }
