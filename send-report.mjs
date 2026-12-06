@@ -100,19 +100,12 @@ function buildRawMessage({ to, from, subject, html }) {
 // the day, so there's still always at least one email confirming the day's
 // final state even on a fully uneventful day.
 function isLastScheduledRunOfDay(config, now = new Date()) {
-  const { intervalHours, activeHours } = config.schedule ?? {};
-  if (!intervalHours || !activeHours) return true; // no schedule config to compare against -- default to always sending
-  const toMinutes = (hhmm) => {
-    const [h, m] = hhmm.split(":").map(Number);
-    return h * 60 + m;
-  };
-  const startMin = toMinutes(activeHours.start);
-  const endMin = toMinutes(activeHours.end);
-  const stepMin = intervalHours * 60;
-  let lastSlotMin = startMin;
-  for (let t = startMin; t <= endMin; t += stepMin) lastSlotMin = t;
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  return nowMin >= lastSlotMin - 5; // small grace for cron jitter; also naturally covers a same-evening retry after the last slot
+  // notifications.emptyReportAfter ("HH:MM"): the first run at or after it
+  // counts as the day's last. The hub owns the actual schedule.
+  const after = config.notifications?.emptyReportAfter;
+  if (!after) return true; // not set -- default to always sending
+  const [h, m] = after.split(":").map(Number);
+  return now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
 }
 
 // The last-slot fallback above is misleading on its own: a day can have
@@ -157,15 +150,16 @@ async function main() {
   const nothingToReport = /nothing new today/i.test(subject);
   const shouldSuppress = nothingToReport && (!isLastScheduledRunOfDay(config) || alreadyReportedToday());
   if (shouldSuppress) {
-    console.error(`Report suppressed (${subject} -- ${isLastScheduledRunOfDay(config) ? "already reported something today" : "not the last scheduled run of the day (config.schedule.activeHours.end)"})`);
+    console.error(`Report suppressed (${subject} -- ${isLastScheduledRunOfDay(config) ? "already reported something today" : "before notifications.emptyReportAfter"})`);
   } else {
     try {
       const authClient = await getGmailAuthClient(config.googleOAuth.clientSecretFile, expandHome(config.notifications.tokenFile));
       const gmail = google.gmail({ version: "v1", auth: authClient });
-      const to = [config.notifications.toEmail, ...(config.notifications.additionalRecipients ?? [])].join(", ");
+      const recipients = [].concat(config.notifications.to ?? []);
+      const to = recipients.join(", ");
       const raw = buildRawMessage({
         to,
-        from: config.notifications.toEmail, // Gmail send-only token can only send as its own account
+        from: recipients[0], // Gmail send-only token can only send as its own account
         subject,
         html,
       });

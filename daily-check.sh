@@ -1,12 +1,8 @@
 #!/bin/bash
 # Runs the Zoom recordings sync unattended (launchd), then emails a report.
 #
-# DEPLOYED COPY: launchd actually executes ~/.zoom-recordings-sync/daily-check.sh,
-# not this file. macOS TCC blocks background (non-GUI) processes from executing
-# scripts that live inside ~/Documents, so the runtime copy lives outside it.
-# Re-deploy after editing this file (it also points the copy at your clone):
-#   ./install-launchd.sh
-#
+# Run by the automation hub (projects/automation-hub), which owns the
+# schedule, pausing, locking and keep-awake, straight from this repo.
 # THIS USED TO SHELL OUT TO `claude -p` TO SUMMARIZE THE LOG AND SEND AN
 # iMESSAGE. Both are gone. Two independent reasons:
 #
@@ -45,36 +41,8 @@ retry_tag=""
 if $is_retry; then retry_tag=" (retry)"; fi
 echo "===== $(date "+%Y-%m-%d %H:%M:%S %Z") — run start${retry_tag} ====="
 
-# Safety net, not the primary mechanism: install-launchd.sh generates a
-# StartCalendarInterval array that only fires launchd within
-# config.json's schedule.activeHours in the first place (see that script's
-# header), so the Mac genuinely shouldn't even wake up outside the window.
-# This re-checks the same window at runtime anyway -- same belt-and-
-# suspenders pattern as the sibling calendar-sync project's own
-# isWithinActiveHours() -- to stay correct against a stale/unregenerated
-# plist, a manual `launchctl kickstart`, or RunAtLoad firing right after
-# a scheduled run. Reads config.json straight from this repo path (not a
-# deployed copy) -- already proven safe here, since daily-check.sh already
-# invokes download-recordings.mjs/send-report.mjs the same way.
-IN_ACTIVE_HOURS=$(node -e "
-const config = require('/Users/n0tv1cky/Documents/Personal/masters/projects/zoom-recordings/config.json');
-const { start, end } = config.schedule.activeHours;
-// Grace past 'end': launchd can fire the last slot a little late (confirmed
-// live 2026-10-11 -- the 21:00 run started at 21:01:03 and was skipped as
-// 'outside active hours', so the day's final check never ran). Comparing
-// HH:MM strings with no grace treated 21:01 as past 21:00.
-const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
-const d = new Date();
-const nowMin = d.getHours() * 60 + d.getMinutes();
-console.log(nowMin >= toMin(start) - 5 && nowMin <= toMin(end) + 30 ? 'yes' : 'no');
-")
-if [ "$IN_ACTIVE_HOURS" != "yes" ]; then
-  echo "Outside config.json's schedule.activeHours -- skipping this run."
-  echo "===== $(date "+%Y-%m-%d %H:%M:%S %Z") — run end${retry_tag} (skipped, outside active hours) ====="
-  exit 0
-fi
 
-# caffeinate -i wraps the actual sync: on 2026-08-20 the laptop was awake
+# (The hub now holds caffeinate -i for the whole run.) Why it matters: on 2026-08-20 the laptop was awake
 # when launchd fired at 9am but went to idle sleep partway through, killing
 # an in-flight request. -i (not -s) only blocks *idle* sleep for the wrapped
 # process's lifetime and releases automatically when it exits -- it won't
@@ -102,7 +70,7 @@ set +e
 # and calls send-report.mjs itself below, with its own retry-tracking logic.
 # Without this, a scheduled run would get double-emailed (once by
 # download-recordings.mjs's own auto-report, once by this script).
-ZOOM_SYNC_SKIP_AUTO_REPORT=1 caffeinate -i node /Users/n0tv1cky/Documents/Personal/masters/projects/zoom-recordings/download-recordings.mjs > "$SYNC_LOG" 2>&1
+ZOOM_SYNC_SKIP_AUTO_REPORT=1 node /Users/n0tv1cky/Documents/Personal/masters/projects/zoom-recordings/download-recordings.mjs > "$SYNC_LOG" 2>&1
 sync_exit=$?
 set -e
 
@@ -143,6 +111,20 @@ if ! $is_retry; then
   else
     echo "No same-day retry needed."
   fi
+fi
+
+# The hub's standard result, from the sync's SUMMARY line.
+if [ -n "${HUB_RESULT_FILE:-}" ]; then
+  SYNC_EXIT=$sync_exit node -e '
+const fs = require("fs");
+const m = /^SUMMARY: downloaded=(\d+) uploaded=(\d+) fail=(\d+)/m.exec(fs.readFileSync(process.argv[1], "utf8"));
+const [d, u, f] = m ? m.slice(1).map(Number) : [0, 0, 0];
+const failed = process.env.SYNC_EXIT !== "0" || f > 0;
+const parts = [d && `${d} downloaded`, u && `${u} uploaded`, f && `${f} failed`].filter(Boolean);
+fs.writeFileSync(process.env.HUB_RESULT_FILE, JSON.stringify({
+  result: failed ? "failed" : d || u ? "ok" : "nothing",
+  summary: parts.join(", ") || (m ? "nothing new" : "no summary from the sync") }));
+' "$SYNC_LOG" || true
 fi
 
 echo "===== $(date "+%Y-%m-%d %H:%M:%S %Z") — run end${retry_tag} (exit $sync_exit) ====="

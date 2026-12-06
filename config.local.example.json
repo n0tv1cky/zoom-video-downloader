@@ -10,6 +10,6 @@
     "tokenFile": "~/.zoom-recordings-sync/google-oauth-token.json"
   },
   "notifications": {
-    "toEmail": "you@example.com"
+    "to": ["you@example.com"]
   }
 }

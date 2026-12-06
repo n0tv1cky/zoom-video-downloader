@@ -2,32 +2,47 @@
   "term": "MSDSM Batch 6 - Term 2",
   "termStart": "2026-12-01",
   "termStartNote": "The recordings sheet holds every term; rows dated before this are ignored, and earlier terms' entries in sessionLedger.file are kept as they are.",
-
-  "schedule": {
-    "intervalHours": 4,
-    "activeHours": { "start": "09:00", "end": "21:00" },
-    "note": "install-launchd.sh derives launchd's StartCalendarInterval array from this (one entry per intervalHours step within activeHours) -- re-run it after changing either value. daily-check.sh also re-checks activeHours itself at runtime as a safety net (stale plist, manual/RunAtLoad firing), same belt-and-suspenders pattern as the sibling calendar-sync project's sync-schedule.mjs."
-  },
-
   "timeSlots": {
     "note": "Used only to narrow the search window for continuous-recording splitting (see docs/continuous-recording-splitting.md) -- never as the cut point itself. Duplicated from the sibling attendance/calendar-sync projects' own timeSlots, deliberately not shared -- keep in sync by hand if the schedule ever changes.",
     "weekday": [
-      { "label": "Session-I", "start": "19:00", "end": "20:00" },
-      { "label": "Session-II", "start": "20:15", "end": "21:15" }
+      {
+        "label": "Session-I",
+        "start": "19:00",
+        "end": "20:00"
+      },
+      {
+        "label": "Session-II",
+        "start": "20:15",
+        "end": "21:15"
+      }
     ],
     "weekend": [
-      { "label": "Session-I", "start": "10:45", "end": "11:45" },
-      { "label": "Session-II", "start": "12:00", "end": "13:00" },
-      { "label": "Session-III", "start": "14:45", "end": "15:45" },
-      { "label": "Session-IV", "start": "16:00", "end": "17:00" }
+      {
+        "label": "Session-I",
+        "start": "10:45",
+        "end": "11:45"
+      },
+      {
+        "label": "Session-II",
+        "start": "12:00",
+        "end": "13:00"
+      },
+      {
+        "label": "Session-III",
+        "start": "14:45",
+        "end": "15:45"
+      },
+      {
+        "label": "Session-IV",
+        "start": "16:00",
+        "end": "17:00"
+      }
     ]
   },
-
   "recordingsSheet": {
     "id": "<YOUR_RECORDINGS_SHEET_ID>",
     "gid": "0"
   },
-
   "columns": {
     "date": "Date",
     "time": "Time",
@@ -37,11 +52,9 @@
     "linkActiveTo": "To Date",
     "link": "Recording Link"
   },
-
   "outputDir": "../../docs/recordings/videos/MSDSM_Batch6_Term2",
   "organizeByCourse": true,
   "stateFile": "~/.zoom-recordings-sync/msdsm-batch6-term2-state.json",
-
   "chrome": {
     "useSystemProfile": false,
     "userDataDir": "",
@@ -50,19 +63,18 @@
     "profileEmailHint": "<YOUR_INSTITUTE_EMAIL>"
   },
   "chromeProfileDir": "~/.zoom-recordings-sync/chrome-profile",
-
   "googleOAuth": {
     "clientSecretFile": "./oauth-client.json",
     "tokenFile": "~/.zoom-recordings-sync/google-oauth-token.json"
   },
-
   "notifications": {
-    "toEmail": "<YOUR_INSTITUTE_EMAIL>",
-    "additionalRecipients": [],
+    "to": [
+      "<YOUR_INSTITUTE_EMAIL>"
+    ],
     "tokenFile": "~/.zoom-recordings-sync/gmail-token.json",
+    "emptyReportAfter": "20:55",
     "note": "Separate Gmail-send-only OAuth token from googleOAuth above -- see lib/gmailAuth.mjs for why. from == toEmail (own account, Gmail send-only token can only send as itself); additionalRecipients are extra To: addresses that get the report but aren't the sending account."
   },
-
   "driveUpload": {
     "enabled": true,
     "rootFolderId": "<YOUR_DRIVE_ROOT_FOLDER_ID>",
@@ -70,73 +82,211 @@
     "organizeByCourse": true,
     "deleteLocalAfterUpload": true
   },
-
   "fileNameTemplate": "{courseCode}_{date}_{faculty}.mp4",
-
   "subjectCodeMap": {
     "MM": "DSM 201",
     "OB": "DSM 202",
     "OM": "DSM 203",
     "UFSFF": "DSM 204"
   },
-
   "sessionOverrides": {
     "note": "Hand-confirmed corrections to recordings-sheet rows other than the session number (which is derived, see heldWithoutRecording), keyed \"<date> <row start time> <DSM code>\". Fields: faculty, and clip (1-based recording file on a shared link, for a row that lists its classes in a different order than Zoom recorded them). Term 1's are in git history."
   },
-
   "heldWithoutRecording": {
     "note": "Session numbers are derived, never typed: session N is the Nth class of that course actually held, in date/time order. Classes that met but have no recording in the sheet go here as { course, date, start } to keep their place in the count. The 31 on-campus classes (14-26 Dec) aren't recorded; listed from the 2026-12-03 timetable, so update them if it changes or one is cancelled. labelCheckSince: from this date, a sheet label that disagrees with the derived number is flagged once.",
     "labelCheckSince": "2026-12-01",
     "classes": [
-      { "course": "DSM 206", "date": "2026-12-14", "start": "10:45am" },
-      { "course": "DSM 207", "date": "2026-12-14", "start": "12:00pm" },
-      { "course": "DSM 205", "date": "2026-12-14", "start": "2:45pm" },
-      { "course": "DSM 207", "date": "2026-12-14", "start": "4:00pm" },
-      { "course": "DSM 206", "date": "2026-12-15", "start": "10:45am" },
-      { "course": "DSM 207", "date": "2026-12-15", "start": "12:00pm" },
-      { "course": "DSM 205", "date": "2026-12-15", "start": "2:45pm" },
-      { "course": "DSM 207", "date": "2026-12-15", "start": "4:00pm" },
-      { "course": "DSM 206", "date": "2026-12-17", "start": "10:45am" },
-      { "course": "DSM 205", "date": "2026-12-17", "start": "12:00pm" },
-      { "course": "DSM 204", "date": "2026-12-17", "start": "2:45pm" },
-      { "course": "DSM 204", "date": "2026-12-17", "start": "4:00pm" },
-      { "course": "DSM 204", "date": "2026-12-18", "start": "10:45am" },
-      { "course": "DSM 204", "date": "2026-12-18", "start": "12:00pm" },
-      { "course": "DSM 206", "date": "2026-12-21", "start": "10:45am" },
-      { "course": "DSM 207", "date": "2026-12-21", "start": "12:00pm" },
-      { "course": "DSM 201", "date": "2026-12-21", "start": "2:45pm" },
-      { "course": "DSM 201", "date": "2026-12-21", "start": "4:00pm" },
-      { "course": "DSM 204", "date": "2026-12-22", "start": "10:45am" },
-      { "course": "DSM 204", "date": "2026-12-22", "start": "12:00pm" },
-      { "course": "DSM 201", "date": "2026-12-22", "start": "2:45pm" },
-      { "course": "DSM 201", "date": "2026-12-22", "start": "4:00pm" },
-      { "course": "DSM 206", "date": "2026-12-23", "start": "10:45am" },
-      { "course": "DSM 202", "date": "2026-12-23", "start": "2:45pm" },
-      { "course": "DSM 202", "date": "2026-12-23", "start": "4:00pm" },
-      { "course": "DSM 202", "date": "2026-12-24", "start": "2:45pm" },
-      { "course": "DSM 202", "date": "2026-12-24", "start": "4:00pm" },
-      { "course": "DSM 204", "date": "2026-12-25", "start": "10:45am" },
-      { "course": "DSM 204", "date": "2026-12-25", "start": "12:00pm" },
-      { "course": "DSM 202", "date": "2026-12-26", "start": "10:45am" },
-      { "course": "DSM 202", "date": "2026-12-26", "start": "12:00pm" }
+      {
+        "course": "DSM 206",
+        "date": "2026-12-14",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 207",
+        "date": "2026-12-14",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 205",
+        "date": "2026-12-14",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 207",
+        "date": "2026-12-14",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 206",
+        "date": "2026-12-15",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 207",
+        "date": "2026-12-15",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 205",
+        "date": "2026-12-15",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 207",
+        "date": "2026-12-15",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 206",
+        "date": "2026-12-17",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 205",
+        "date": "2026-12-17",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-17",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-17",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-18",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-18",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 206",
+        "date": "2026-12-21",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 207",
+        "date": "2026-12-21",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 201",
+        "date": "2026-12-21",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 201",
+        "date": "2026-12-21",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-22",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-22",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 201",
+        "date": "2026-12-22",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 201",
+        "date": "2026-12-22",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 206",
+        "date": "2026-12-23",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-23",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-23",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-24",
+        "start": "2:45pm"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-24",
+        "start": "4:00pm"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-25",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 204",
+        "date": "2026-12-25",
+        "start": "12:00pm"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-26",
+        "start": "10:45am"
+      },
+      {
+        "course": "DSM 202",
+        "date": "2026-12-26",
+        "start": "12:00pm"
+      }
     ]
   },
-
   "sessionLedger": {
     "note": "After every run the corrected session numbering (course + date + start time -> session number and file name) is written to `file` for the sibling msdsm-notes/attendance tools to look up, and checked against attendance's own run log; each disagreement is flagged once in the report email. Holds Drive file IDs, so it stays outside every repo. crossCheckSince skips the weeks before attendance was automated.",
     "file": "~/.zoom-recordings-sync/sessions.json",
     "attendanceRunsFile": "~/.attendance-sync/runs.jsonl",
     "crossCheckSince": "2026-12-01"
   },
-
   "courseFaculty": {
     "note": "Transcribed from the schedule sheet's own instructor legend (last tab) -- used only to flag (never auto-correct) a Faculty-column value in the recordings sheet that doesn't match any listed instructor for that course. Re-transcribe if the legend changes (e.g. next term).",
-    "DSM 201": ["Prof. Purvendu Sharma", "Prof. Deepa Halder"],
-    "DSM 202": ["Prof. Nishit Kumar Sinha", "Prof. Nobin Thomas"],
-    "DSM 203": ["Prof. Harshal Lowelekar"],
-    "DSM 204": ["Prof. Pradip Banerjee", "Prof. L V Ramana"],
-    "DSM 205": ["Dr. Parimal Kar", "Dr. Santanu Manna"],
-    "DSM 206": ["Dr. Ayan Mondal", "Dr. Nagendra Kumar"],
-    "DSM 207": ["Dr. Bodhisatwa Mazumdar", "Dr. Ranveer Singh"]
+    "DSM 201": [
+      "Prof. Purvendu Sharma",
+      "Prof. Deepa Halder"
+    ],
+    "DSM 202": [
+      "Prof. Nishit Kumar Sinha",
+      "Prof. Nobin Thomas"
+    ],
+    "DSM 203": [
+      "Prof. Harshal Lowelekar"
+    ],
+    "DSM 204": [
+      "Prof. Pradip Banerjee",
+      "Prof. L V Ramana"
+    ],
+    "DSM 205": [
+      "Dr. Parimal Kar",
+      "Dr. Santanu Manna"
+    ],
+    "DSM 206": [
+      "Dr. Ayan Mondal",
+      "Dr. Nagendra Kumar"
+    ],
+    "DSM 207": [
+      "Dr. Bodhisatwa Mazumdar",
+      "Dr. Ranveer Singh"
+    ]
   }
 }

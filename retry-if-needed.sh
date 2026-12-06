@@ -1,11 +1,7 @@
 #!/bin/bash
 # Companion to daily-check.sh -- fires the same-day retry.
 #
-# DEPLOYED COPY: like daily-check.sh, launchd runs the copy at
-# ~/.zoom-recordings-sync/retry-if-needed.sh (TCC blocks background processes
-# from executing scripts under ~/Documents). Re-run after editing this file:
-#   cp retry-if-needed.sh ~/.zoom-recordings-sync/retry-if-needed.sh
-#
+# Run by the automation hub straight from this repo.
 # Its own launchd job (com.n0tv1cky.zoom-recordings-retry.plist) fires this on
 # a StartInterval timer. There's no clean "on wake" launchd event, but a
 # StartInterval job that was due while asleep fires once on wake to catch up
@@ -27,5 +23,5 @@ today=$(date +%F)
 rm -f "$FLAG"
 
 if [ "$flag_date" = "$today" ]; then
-  bash ~/.zoom-recordings-sync/daily-check.sh --retry >> ~/.zoom-recordings-sync/daily-check.log 2>&1
+  bash "$(dirname "$0")/daily-check.sh" --retry >> ~/.zoom-recordings-sync/daily-check.log 2>&1
 fi
