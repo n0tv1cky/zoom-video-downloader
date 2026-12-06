@@ -12,7 +12,11 @@
 set -euo pipefail
 
 FLAG=~/.zoom-recordings-sync/retry-pending
-[ -f "$FLAG" ] || exit 0
+nothing() {  # the automation hub's standard result
+  [ -n "${HUB_RESULT_FILE:-}" ] && printf '{"result":"nothing","summary":"%s"}' "$1" > "$HUB_RESULT_FILE"
+  exit 0
+}
+[ -f "$FLAG" ] || nothing "no retry pending"
 
 flag_date=$(cat "$FLAG" 2>/dev/null || true)
 today=$(date +%F)
@@ -23,5 +27,6 @@ today=$(date +%F)
 rm -f "$FLAG"
 
 if [ "$flag_date" = "$today" ]; then
-  bash "$(dirname "$0")/daily-check.sh" --retry >> ~/.zoom-recordings-sync/daily-check.log 2>&1
+  exec bash "$(dirname "$0")/daily-check.sh" --retry  # output goes to the hub's log
 fi
+nothing "dropped an old retry flag from $flag_date"
