@@ -28,6 +28,7 @@ npm run sync              # node download-recordings.mjs
 npm run sync:dry          # --dry-run: show what would download/upload, no writes
 node download-recordings.mjs --headed   # one-time interactive login, or to re-login if the session expires
 node download-recordings.mjs --limit N  # process at most N pending sessions
+node download-recordings.mjs --limit-latest N  # process the latest N pending sessions
 node download-recordings.mjs --config path/to/other.json  # e.g. for a future term
 node confirm-split.mjs <stateKey> --at 62:30  # only needed when a continuous recording (see below) couldn't be split automatically
 ```

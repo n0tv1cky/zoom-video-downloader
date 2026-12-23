@@ -53,15 +53,21 @@ console.error = (...args) => {
 
 const args = process.argv.slice(2);
 // A mistyped or unknown flag ("--help") used to start a real sync.
-const KNOWN_FLAGS = ["--dry-run", "--limit", "--config", "--headed", "--no-download", "--no-upload", "--no-email"];
+const KNOWN_FLAGS = ["--dry-run", "--limit", "--limit-latest", "--config", "--headed", "--no-download", "--no-upload", "--no-email"];
 const unknownFlag = args.find((a) => a.startsWith("-") && !KNOWN_FLAGS.includes(a));
 if (unknownFlag) {
-  console.error(`Unknown option ${unknownFlag}. Usage: node download-recordings.mjs [--dry-run] [--limit N] [--config path] [--headed] [--no-download] [--no-upload] [--no-email]`);
+  console.error(`Unknown option ${unknownFlag}. Usage: node download-recordings.mjs [--dry-run] [--limit N] [--limit-latest N] [--config path] [--headed] [--no-download] [--no-upload] [--no-email]`);
   process.exit(2);
 }
 const DRY_RUN = args.includes("--dry-run");
 const limitIdx = args.indexOf("--limit");
 const LIMIT = limitIdx !== -1 ? parseInt(args[limitIdx + 1], 10) : Infinity;
+const latestIdx = args.indexOf("--limit-latest");
+const LIMIT_LATEST = latestIdx !== -1 ? parseInt(args[latestIdx + 1], 10) : null;
+if (LIMIT_LATEST !== null && (!(LIMIT_LATEST > 0) || limitIdx !== -1)) {
+  console.error("--limit-latest needs a positive number and can't be combined with --limit");
+  process.exit(1);
+}
 const configIdx = args.indexOf("--config");
 const CONFIG_PATH = configIdx !== -1 ? args[configIdx + 1] : fileURLToPath(new URL("./config.json", import.meta.url));
 // Headless by default (needs no visible window/lid-open Mac -- verified this
@@ -102,9 +108,14 @@ function defaultChromeUserDataDir() {
   }
 }
 
+import { mergeOverlayFile } from "./lib/configLocal.mjs";
+
 function loadConfig() {
   const configDir = path.dirname(CONFIG_PATH);
-  const raw = mergeLocalConfig(configDir, JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")));
+  const isOverlay = /^config\.local.*\.json$/.test(path.basename(CONFIG_PATH));
+  const raw = isOverlay
+    ? mergeOverlayFile(configDir, CONFIG_PATH)
+    : mergeLocalConfig(configDir, JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")));
   raw.outputDir = resolveConfigPath(configDir, raw.outputDir);
   raw.stateFile = expandHome(raw.stateFile);
   raw.organizeByCourse = raw.organizeByCourse ?? true;
@@ -1347,7 +1358,8 @@ async function main() {
 
   if (heldStateChanged) saveState(config.stateFile, state);
 
-  const pending = plan.filter((p) => p.needsDownload || p.needsUpload).slice(0, LIMIT);
+  const eligible = plan.filter((p) => p.needsDownload || p.needsUpload);
+  const pending = LIMIT_LATEST !== null ? eligible.slice(-LIMIT_LATEST) : eligible.slice(0, LIMIT);
   if (pending.length === 0) {
     console.log("Nothing to do.");
     console.log(`SUMMARY: downloaded=${counts.downloaded} uploaded=${counts.uploaded} fail=${counts.fail} skip=${counts.skip} pendingSplit=${counts.pendingSplit}`);

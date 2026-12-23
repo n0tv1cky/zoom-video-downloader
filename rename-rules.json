@@ -1,0 +1,42 @@
+{
+  "template": "{label}_L{n}_{date}.mp4",
+  "numbering": "session",
+  "folder": "",
+  "rules": [
+    {
+      "course": "DSM-500",
+      "faculty": "Prabin-Kumar-Panigrahi",
+      "label": "EAIS"
+    },
+	{
+      "course": "DSM-500",
+      "faculty": "Rohit-Kapoor",
+      "label": "PM"
+    },
+    {
+      "course": "DSM-501",
+      "faculty": "Abhishek-Mishra",
+      "label": "PMNPD"
+    },
+    {
+      "course": "DSM-508",
+      "faculty": "Suman",
+      "label": "AMLSDA"
+    },
+    {
+      "course": "DSM-509",
+      "faculty": "Bodhisatwa-Mazumdar",
+      "label": "ADSB"
+    },
+    {
+      "course": "DSM-502",
+      "faculty": "Debasish-Maitra",
+      "label": "IAPM"
+    },
+    {
+      "course": "DSM-516",
+      "faculty": "Pritee-Sharma",
+      "label": "DSS"
+    }
+  ]
+}
